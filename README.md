@@ -1,4 +1,4 @@
-# **Plugin Name** Plugin
+# **Zlb Imprint** Plugin
 
 **Plugin Summary**
 

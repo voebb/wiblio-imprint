@@ -3,7 +3,7 @@ en:
     admin:
       site_settings:
         categories:
-          TODO_plugin_name: "Plugin Name"
+          zlb_imprint: "Zlb Imprint"
   js:
-    discourse_plugin_name:
+    zlb_imprint:
       placeholder: placeholder
