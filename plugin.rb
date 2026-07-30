@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
 # name: zlb-imprint
-# about: TODO
+# about: Adds a static imprint page to the site.
 # meta_topic_id: TODO
 # version: 0.0.1
-# authors: Discourse
-# url: TODO
+# authors: bitcrowd
+# url: https://github.com/bitcrowd/zlb-imprint
 # required_version: 2.7.0
 
 enabled_site_setting :zlb_imprint_enabled
