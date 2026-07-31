@@ -18,4 +18,5 @@ require_relative "lib/zlb_imprint/engine"
 
 after_initialize do
   # Code which should run after Rails has finished booting
+  add_topic_static_page("zlb-imprint") { |controller| "zlb_imprint_topic_id" }
 end

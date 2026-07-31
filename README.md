@@ -1,6 +1,25 @@
 # ZLB Imprint Plugin
 
-This plugin adds a static imprint page. Similarily to Discourse's TOS page it takes the content from a topic that is editable by admins.
+This plugin adds a static imprint page. It works similarily to Discourse's TOS page:
+
+- a topic holding the contents of the imprint page is seeded once and its ID is set as a hidden `zlb_imprint_topic_id`
+- a static imprint page displaying the topic's post's content is reachable under `/imprint`
+- an "Imprint" nav item is added to the navigation on the `/about`, `/tos`... pages
+
+Note: 
+
+The seeding requires a staff category to be present (`staff_category_id` setting needs to point to an existing category), or the `allow_uncategorized_topics` setting must be true. In the first case, the imprint topic will belong to the staff category, in the second case to the uncategorized category. 
+If none of these conditions are met, the seeding will fail. You can either set the `zlb_imprint_topic_id` from the console to an existing topic (of any category) or you can adjust your settings to meet one of the requirements for the seeding and reseed again.
+
+## Reseeding
+
+You can reseed the imprint topic and set it's ID as `zlb_imprint_topic_id` from the console like this:
+
+```
+ZlbImprint::ImprintTopicSeeder.seed
+```
+
+Note: This will create a NEW topic.
 
 ## Development
 

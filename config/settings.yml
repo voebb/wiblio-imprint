@@ -2,3 +2,7 @@ zlb_imprint:
   zlb_imprint_enabled:
     default: false
     client: true
+  zlb_imprint_topic_id:
+    default: -1
+    hidden: true
+    client: true

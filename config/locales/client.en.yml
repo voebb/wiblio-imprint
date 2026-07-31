@@ -6,4 +6,4 @@ en:
           zlb_imprint: "Zlb Imprint"
   js:
     zlb_imprint:
-      placeholder: placeholder
+      nav_label: "Imprint"
