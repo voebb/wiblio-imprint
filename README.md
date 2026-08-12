@@ -1,6 +1,6 @@
 # ZLB Imprint Plugin
 
-This plugin adds a static imprint page. It works similarily to Discourse's TOS page:
+This plugin adds a static imprint page. It works similarly to Discourse's TOS page:
 
 - a topic holding the contents of the imprint page is seeded once and its ID is set as a hidden `zlb_imprint_topic_id`
 - a static imprint page displaying the topic's post's content is reachable under `/imprint`
@@ -16,7 +16,7 @@ If none of these conditions are met, the seeding will fail. You can either set t
 You can reseed the imprint topic and set it's ID as `zlb_imprint_topic_id` from the console like this:
 
 ```
-ZlbImprint::ImprintTopicSeeder.seed
+ZlbImprint::ImprintTopicSeeder.seed!
 ```
 
 Note: This will create a NEW topic.

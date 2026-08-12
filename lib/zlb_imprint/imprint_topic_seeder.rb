@@ -3,6 +3,13 @@
 module ZlbImprint
   class ImprintTopicSeeder
     def self.seed
+      return unless SiteSetting.zlb_imprint_enabled
+      return if SiteSetting.zlb_imprint_topic_id > 0
+
+      seed!
+    end
+
+    def self.seed!
       staff_category = Category.find_by(id: SiteSetting.staff_category_id)
 
       return unless staff_category.present? || SiteSetting.allow_uncategorized_topics

@@ -19,4 +19,6 @@ require_relative "lib/zlb_imprint/engine"
 after_initialize do
   # Code which should run after Rails has finished booting
   add_topic_static_page("zlb-imprint") { |controller| "zlb_imprint_topic_id" }
+
+  on_enabled_change { |_old_value, new_value| ZlbImprint::ImprintTopicSeeder.seed if new_value }
 end
