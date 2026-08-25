@@ -5,7 +5,7 @@
 # meta_topic_id: TODO
 # version: 0.0.1
 # authors: bitcrowd
-# url: https://github.com/bitcrowd/zlb-imprint
+# url: https://github.com/voebb/zlb-imprint
 # required_version: 2.7.0
 
 enabled_site_setting :zlb_imprint_enabled
