@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
-module ZlbImprint
+module WiblioImprint
   class ImprintTopicSeeder
     def self.seed
-      return unless SiteSetting.zlb_imprint_enabled
-      return if SiteSetting.zlb_imprint_topic_id > 0
+      return unless SiteSetting.wiblio_imprint_enabled
+      return if SiteSetting.wiblio_imprint_topic_id > 0
 
       seed!
     end
@@ -17,13 +17,13 @@ module ZlbImprint
       post =
         PostCreator.create!(
           Discourse.system_user,
-          title: I18n.t("imprint_topic.title"),
-          raw: I18n.t("imprint_topic.body"),
+          title: I18n.t("wiblio_imprint_topic.title"),
+          raw: I18n.t("wiblio_imprint_topic.body"),
           category: staff_category&.id,
           skip_validations: true,
         )
 
-      SiteSetting.zlb_imprint_topic_id = post.topic_id
+      SiteSetting.wiblio_imprint_topic_id = post.topic_id
     end
   end
 end

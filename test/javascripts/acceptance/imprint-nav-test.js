@@ -1,74 +1,75 @@
-import { visit } from "@ember/test-helpers";
+import { click, currentURL, visit } from "@ember/test-helpers";
 import { test } from "qunit";
 import staticFixtures from "discourse/tests/fixtures/static-fixtures";
 import { acceptance } from "discourse/tests/helpers/qunit-helpers";
 
-acceptance(
-  "ZLB Imprint | imprint nav item (topic configured)",
-  function (needs) {
-    needs.settings({ zlb_imprint_enabled: true, zlb_imprint_topic_id: 42 });
-    needs.pretender((server) => {
-      server.get("/faq.html", () => [200, {}, staticFixtures["faq.html"]]);
-      server.get("/imprint.html", () => [200, {}, staticFixtures["faq.html"]]);
-    });
+const link = ".body-page .nav-pills a[href='/imprint']";
 
-    test("core static page HTML contains the expected nav-pills selector", async function (assert) {
+function stubPages(needs) {
+  needs.pretender((server) => {
+    for (const page of ["faq", "guidelines", "privacy"]) {
+      server.get(`/${page}.html`, () => [
+        200,
+        {},
+        staticFixtures[`${page}.html`],
+      ]);
+    }
+    server.get("/imprint.html", () => [200, {}, staticFixtures["faq.html"]]);
+  });
+}
+
+acceptance("Wiblio Imprint | navigation", function (needs) {
+  needs.settings({ wiblio_imprint_enabled: true, wiblio_imprint_topic_id: 42 });
+  stubPages(needs);
+
+  test("opens the imprint from the guidelines", async function (assert) {
+    await visit("/guidelines");
+    assert
+      .dom(link)
+      .exists({ count: 1 }, "shows one link")
+      .doesNotHaveClass("active", "starts inactive");
+    await click(link);
+    assert.strictEqual(currentURL(), "/imprint", "keeps the existing URL");
+    assert.dom(link).hasClass("active", "marks the current page");
+    assert
+      .dom(document.body)
+      .hasClass("static-imprint", "keeps the theme styling");
+  });
+
+  test("does not duplicate links during navigation", async function (assert) {
+    await visit("/imprint");
+    await visit("/privacy");
+    assert
+      .dom(link)
+      .exists({ count: 1 }, "one link on privacy")
+      .doesNotHaveClass("active", "deactivates after leaving");
+    await visit("/imprint");
+    assert.dom(link).exists({ count: 1 }, "one link on return");
+  });
+
+  test("leaves other pages alone", async function (assert) {
+    await visit("/");
+    assert
+      .dom(".w-imprint-nav")
+      .doesNotExist("no static navigation on the homepage");
+  });
+});
+
+for (const [scenario, enabled, topicId] of [
+  ["missing topic", true, -1],
+  ["disabled", false, 42],
+]) {
+  acceptance(`Wiblio Imprint | ${scenario}`, function (needs) {
+    needs.settings({
+      wiblio_imprint_enabled: enabled,
+      wiblio_imprint_topic_id: topicId,
+    });
+    stubPages(needs);
+
+    test("omits the imprint link", async function (assert) {
       await visit("/faq");
-
-      assert.dom(".body-page .nav-pills").exists();
+      assert.dom(".body-page .nav-pills").exists("the core navigation renders");
+      assert.dom(link).doesNotExist("the imprint is unavailable");
     });
-
-    test("shows imprint link on a static page", async function (assert) {
-      await visit("/faq");
-
-      assert
-        .dom(".nav-item-imprint a[href='/imprint']")
-        .exists()
-        .doesNotHaveClass("active");
-    });
-
-    test("imprint link is marked active on the imprint page", async function (assert) {
-      await visit("/imprint");
-
-      assert.dom(".nav-item-imprint a").hasClass("active");
-    });
-
-    test("does not inject imprint link on non-static pages", async function (assert) {
-      await visit("/");
-
-      assert.dom(".nav-item-imprint").doesNotExist();
-    });
-  }
-);
-
-acceptance(
-  "ZLB Imprint | imprint nav item (topic not configured)",
-  function (needs) {
-    needs.settings({ zlb_imprint_enabled: true, zlb_imprint_topic_id: -1 });
-    needs.pretender((server) => {
-      server.get("/faq.html", () => [200, {}, staticFixtures["faq.html"]]);
-    });
-
-    test("does not show imprint link when no topic is configured", async function (assert) {
-      await visit("/faq");
-
-      assert.dom(".nav-item-imprint").doesNotExist();
-    });
-  }
-);
-
-acceptance(
-  "ZLB Imprint | imprint nav item (plugin disabled)",
-  function (needs) {
-    needs.settings({ zlb_imprint_enabled: false, zlb_imprint_topic_id: 42 });
-    needs.pretender((server) => {
-      server.get("/faq.html", () => [200, {}, staticFixtures["faq.html"]]);
-    });
-
-    test("does not show imprint link when plugin is disabled", async function (assert) {
-      await visit("/faq");
-
-      assert.dom(".nav-item-imprint").doesNotExist();
-    });
-  }
-);
+  });
+}

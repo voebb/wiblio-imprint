@@ -3,7 +3,7 @@ en:
     admin:
       site_settings:
         categories:
-          zlb_imprint: "Zlb Imprint"
+          wiblio_imprint: "Wiblio Imprint"
   js:
-    zlb_imprint:
+    wiblio_imprint:
       nav_label: "Imprint"

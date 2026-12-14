@@ -1,4 +1,6 @@
 de:
-  imprint_topic:
+  site_settings:
+    wiblio_imprint_enabled: "Das Impressum unter /imprint veröffentlichen und in der Seitennavigation verlinken."
+  wiblio_imprint_topic:
     title: "Impressum"
     body: "Fügen Sie Ihr Impressum hier ein."

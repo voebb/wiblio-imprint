@@ -1,4 +1,6 @@
 en:
-  imprint_topic:
+  site_settings:
+    wiblio_imprint_enabled: "Publish the imprint at /imprint and link it from the site information pages."
+  wiblio_imprint_topic:
     title: "Imprint"
     body: "Add your imprint here."

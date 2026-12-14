@@ -1,23 +1,26 @@
 # frozen_string_literal: true
 
-RSpec.describe ZlbImprint do
-  describe "on_enabled_change" do
-    fab!(:staff_category, :category)
+RSpec.describe WiblioImprint do
+  fab!(:staff_category, :category)
 
-    before do
-      SiteSetting.staff_category_id = staff_category.id
-      allow(ZlbImprint::ImprintTopicSeeder).to receive(:seed).and_call_original
-    end
+  before { SiteSetting.staff_category_id = staff_category.id }
 
-    it "seeds the imprint topic when the plugin is enabled" do
-      expect { enable_current_plugin }.to change { Topic.count }.by(1)
-      expect(ZlbImprint::ImprintTopicSeeder).to have_received(:seed)
-    end
-
-    it "does not seed again when the plugin is enabled a second time" do
+  it "seeds just once across activation, background setup and reactivation" do
+    expect { enable_current_plugin }.to change { Topic.count }.by(1)
+    original_id = SiteSetting.wiblio_imprint_topic_id
+    expect do
+      Jobs::SeedWiblioImprintTopic.new.execute_onceoff({})
+      SiteSetting.wiblio_imprint_enabled = false
       enable_current_plugin
+    end.not_to change { Topic.count }
+    expect(SiteSetting.wiblio_imprint_topic_id).to eq(original_id)
+  end
 
-      expect { enable_current_plugin }.not_to change { Topic.count }
-    end
+  it "keeps an existing imprint when its id is set before enabling" do
+    original = Fabricate(:post)
+    SiteSetting.wiblio_imprint_topic_id = original.topic_id
+    expect { enable_current_plugin }.not_to change { Topic.count }
+    expect(SiteSetting.wiblio_imprint_topic_id).to eq(original.topic_id)
+    expect(original.reload.version).to eq(1)
   end
 end

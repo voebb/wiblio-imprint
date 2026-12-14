@@ -1,24 +1,24 @@
 # frozen_string_literal: true
 
-# name: zlb-imprint
-# about: Adds a static imprint page to the site.
-# meta_topic_id: TODO
-# version: 0.0.1
-# authors: bitcrowd
-# url: https://github.com/voebb/zlb-imprint
-# required_version: 2.7.0
+# name: wiblio-imprint
+# about: Publish an editable imprint at /imprint and link it from the site information pages.
+# version: 1.0.0
+# authors: Wiblio, bitcrowd (original authors)
+# required_version: 2026.11.0
 
-enabled_site_setting :zlb_imprint_enabled
+enabled_site_setting :wiblio_imprint_enabled
 
-module ::ZlbImprint
-  PLUGIN_NAME = "zlb-imprint"
+module ::WiblioImprint
+  PLUGIN_NAME = "wiblio-imprint"
 end
 
-require_relative "lib/zlb_imprint/engine"
+require_relative "lib/wiblio_imprint/engine"
 
 after_initialize do
-  # Code which should run after Rails has finished booting
-  add_topic_static_page("zlb-imprint") { |controller| "zlb_imprint_topic_id" }
+  add_topic_static_page("wiblio-imprint") do
+    raise Discourse::NotFound unless SiteSetting.wiblio_imprint_enabled
+    "wiblio_imprint_topic_id"
+  end
 
-  on_enabled_change { |_old_value, new_value| ZlbImprint::ImprintTopicSeeder.seed if new_value }
+  on_enabled_change { |_old_value, enabled| WiblioImprint::ImprintTopicSeeder.seed if enabled }
 end

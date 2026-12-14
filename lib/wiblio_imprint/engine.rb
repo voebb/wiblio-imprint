@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-module ::ZlbImprint
+module ::WiblioImprint
   class Engine < ::Rails::Engine
     engine_name PLUGIN_NAME
-    isolate_namespace ZlbImprint
+    isolate_namespace WiblioImprint
     config.autoload_paths << File.join(config.root, "lib")
     scheduled_job_dir = "#{config.root}/app/jobs/scheduled"
     onceoff_job_dir = "#{config.root}/app/jobs/onceoff"

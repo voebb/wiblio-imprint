@@ -1,86 +1,53 @@
-# ZLB Imprint Plugin
+# Wiblio Imprint
 
-| Discourse version | Status                                                                                                                                                                        |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `release`         | [![Daily build](https://github.com/voebb/zlb-imprint/actions/workflows/daily-build.yml/badge.svg)](https://github.com/voebb/zlb-imprint/actions/workflows/daily-build.yml)    |
-| `latest`          | [![Weekly build](https://github.com/voebb/zlb-imprint/actions/workflows/weekly-build.yml/badge.svg)](https://github.com/voebb/zlb-imprint/actions/workflows/weekly-build.yml) |
+Wiblio Imprint is a fork of [ZLB Imprint](https://github.com/voebb/zlb-imprint),
+originally developed by bitcrowd and the ZLB Imprint contributors. The Git
+history includes their work through `e9f80f0`. The original MIT license is in
+[LICENSE](LICENSE).
 
-This plugin adds a static imprint page. It works similarly to Discourse's TOS page:
+The plugin publishes the first post of one configured topic at `/imprint`.
+It links to that page from the site information and legal pages. The link uses
+Discourse's static page outlets and Ember routing. The standard FAQ template
+also renders the imprint. Disabling the plugin removes its navigation entry and
+makes direct requests return HTTP 404. The topic and its revisions are retained.
 
-- a topic holding the contents of the imprint page is seeded once and its ID is set as a hidden `zlb_imprint_topic_id`
-- a static imprint page displaying the topic's post's content is reachable under `/imprint`
-- an "Imprint" nav item is added to the navigation on the `/about`, `/tos`... pages
+## Setup
 
-Note:
+Install as `plugins/wiblio-imprint` on Discourse 2026.11 or later.
+`wiblio_imprint_enabled` defaults to false. On first activation the plugin
+creates a placeholder topic in the staff category. If there is no staff category,
+creation requires uncategorized topics to be allowed. Edit the first post to
+supply the intended public content.
 
-The seeding requires a staff category to be present (`staff_category_id` setting needs to point to an existing category), or the `allow_uncategorized_topics` setting must be true. In the first case, the imprint topic will belong to the staff category, in the second case to the uncategorized category.
-If none of these conditions are met, the seeding will fail. You can either set the `zlb_imprint_topic_id` from the console to an existing topic (of any category) or you can adjust your settings to meet one of the requirements for the seeding and reseed again.
+The page publishes the first post even when the source category is restricted.
+Only select a topic whose first post can be published. If a configured topic has
+been removed, the page returns HTTP 404. Restore the topic or assign another
+reviewed topic before enabling the page.
 
-## Reseeding
+## Replacing the original plugin
 
-You can reseed the imprint topic and set it's ID as `zlb_imprint_topic_id` from the console like this:
+1. Record the original plugin's enabled state and imprint topic ID. Confirm the
+   title and first post. Keep a backup for rollback.
+2. Replace the old plugin in the build. Only one plugin can own `/imprint`.
+3. With the new plugin still disabled, set the hidden
+   `SiteSetting.wiblio_imprint_topic_id` to the recorded ID in the Rails console.
+4. Restore the original enabled state last. Verify the URL, first post and
+   revision, and confirm there is a single navigation link.
 
+This upgrade reuses the topic without a schema migration. No external
+notification credentials are required.
+
+## Verification
+
+From an isolated Discourse test checkout, run
+
+```sh
+LOAD_PLUGINS=1 bin/rspec plugins/wiblio-imprint/spec
+bin/qunit --standalone --target wiblio-imprint
+bin/lint plugins/wiblio-imprint
 ```
-ZlbImprint::ImprintTopicSeeder.seed!
-```
 
-Note: This will create a NEW topic.
-
-## Development
-
-The plugin requires the Discourse app around it for local development.
-
-### Setup
-
-1. [Set up Discourse for local development](https://meta.discourse.org/t/set-up-a-local-discourse-development-environment/182882)
-2. Clone this repo into the `discourse/plugins/` folder
-3. Migrate the database including migrations from plugins: `LOAD_PLUGINS=1 bin/rails db:migrate`
-4. Make sure the plugin is enabled in `admin/plugins`
-
-### Tests
-
-From the root of the `discourse` repo, run:
-
-- `bin/rspec [<plugins/zlb-imprint/path-to-spec-files>]` to run Ruby tests
-- `bin/qunit [<path-to-tests>]` to run JavaScript tests
-
-Visit http://localhost:4200/tests to run JavaScript acceptance tests in the browser.
-
-#### System tests
-
-To run system tests in a headfull browser for debugging, set `PLAYWRIGHT_HEADLESS=0`.
-
-### Linting & Formatting
-
-From the root of the `discourse` repo, run:
-
-- `bin/lint plugins/zlb-imprint` for linting
-- `bin/lint --fix plugins/zlb-imprint` for formatting
-
-## Deployment
-
-| Environment | URL                         | Deploy method  |
-| ----------- | --------------------------- | -------------- |
-| staging     | https://staging.wiblio.org/ | automatic      |
-| production  | https://wiblio.org/         | manual trigger |
-
-Pushing to the `main` and any `d-compat/*` branch automatically triggers a deployment to the `staging` environment. Discourse [compatibility mechanism](https://meta.discourse.org/t/pinning-plugin-and-theme-versions-for-older-discourse-installs-d-compat-branches/272665) then chooses which branch to use for building the Docker image.
-
-If a `d-compat/` branch exists for the [version of Discourse](https://releases.discourse.org/) currently running on `staging`, the tip of that branch is what will be deployed to `staging`. This means that changes may need to be backported from `main` to a `d-compat` branch in order to actually be deployed.
-
-Deploying to `production` is promoting an image from `staging` to `production` and needs manual action from somebody at infra.run.
-
-### Add Deployment
-
-To add the plugin to a Discourse instance from ZLB managed by infra.run, follow the guide in the [wiki](https://zlb.openproject.eu/projects/d30-umsetzung-hosting-betrieb-and-entwicklung/wiki/deployments#op-frag-deployment).
-
-To add the plugin to another Discourse instance follow the guide to [install plugins on a self-hosted site](https://meta.discourse.org/t/install-plugins-on-a-self-hosted-site/19157). Use a GitHub personal access token with read access to the repository for the Git URL:
-
-```yml
-hooks:
-  after_code:
-    - exec:
-        cd: "$home/plugins"
-        cmd:
-          - git clone https://<token>@github.com/voebb/zlb-imprint.git
-```
+The weekday job checks `release` and the Sunday job checks `latest`.
+The Monday or manual compatibility workflow tests the default-branch commit
+against the exact stable Discourse release revision before creating a missing
+`d-compat/YYYY.M` branch. Existing branches are tested at their current tip.
