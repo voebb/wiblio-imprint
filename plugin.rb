@@ -3,8 +3,10 @@
 # name: wiblio-imprint
 # about: Publish an editable imprint at /imprint and link it from the site information pages.
 # version: 1.0.0
-# authors: Wiblio, bitcrowd (original authors)
+# authors: Wiblio
 # required_version: 2026.11.0
+
+# Original by bitcrowd. Further development by enstef.
 
 enabled_site_setting :wiblio_imprint_enabled
 

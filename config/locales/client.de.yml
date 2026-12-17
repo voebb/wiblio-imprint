@@ -3,7 +3,7 @@ de:
     admin:
       site_settings:
         categories:
-          wiblio_imprint: "Wiblio Impressum"
+          wiblio_imprint: "Wiblio Imprint"
   js:
     wiblio_imprint:
       nav_label: "Impressum"
